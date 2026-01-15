@@ -1,0 +1,67 @@
+enum transaction_type_enum{
+  deposit 
+  withdrawal
+  transfer
+}
+
+enum user_roles_enum{
+  user
+  admin
+}
+
+Table users{
+  id int
+  name string
+  email string [unique]
+  password string
+  role user_roles_enum
+  phone string [unique]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table wallets{
+  id int
+  user_id int
+  balance decimal(15,2) [default: 0]
+  status bool [default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+ref: wallets.user_id > users.id
+
+Table transactions{
+  id int
+  wallet_id int
+  type transaction_type_enum
+  amount decimal
+  fee decimal
+  reference_id string
+  created_at timestamp
+  updated_at timestamp
+}
+
+ref: transactions.wallet_id > wallets.id
+
+Table transfers{
+  int id
+  to_wallet_id id
+  amount decimal
+  transaction_id id
+}
+ref: transfers.transaction_id > transactions.id
+ref: transfers.to_wallet_id > wallets.id
+
+Table wallet_ledger{
+  id int
+  wallet_id int
+  transaction_id int
+  debit decimal
+  credit decimal
+  balance_after decimal
+  created_at timestamp
+}
+
+ref: wallet_ledger.wallet_id > wallets.id
+ref: wallet_ledger.transaction_id > transactions.id

@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Providers;
+
+use App\Repositories\Implementations\UserRepository;
+use App\Repositories\Interfaces\UserRepositoryInterface;
+use App\Repositories\UnitOfWork\UnitOfWork;
+use App\Repositories\UnitOfWork\UnitOfWorkInterface;
+use Illuminate\Support\ServiceProvider;
+
+class RepositoryServiceProvider extends ServiceProvider
+{
+    /**
+     * Register services.
+     */
+    public function register(): void
+    {
+        $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
+        $this->app->bind(UnitOfWorkInterface::class, UnitOfWork::class);
+    }
+
+    /**
+     * Bootstrap services.
+     */
+    public function boot(): void
+    {
+        //
+    }
+}
