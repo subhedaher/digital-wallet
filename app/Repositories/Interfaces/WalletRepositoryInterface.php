@@ -6,5 +6,5 @@ use App\Models\Wallet;
 
 interface WalletRepositoryInterface
 {
-    public function findByUserId(int $userId): ?Wallet;
+    public function findByUserId(int $userId): Wallet;
 }

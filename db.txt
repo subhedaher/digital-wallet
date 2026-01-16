@@ -1,12 +1,12 @@
-enum transaction_type_enum{
-  deposit 
-  withdrawal
-  transfer
-}
-
 enum user_roles_enum{
   user
   admin
+}
+
+enum transaction_type_enum{
+  deposit
+  withdrawal
+  transfer
 }
 
 Table users{
@@ -45,15 +45,19 @@ Table transactions{
 ref: transactions.wallet_id > wallets.id
 
 Table transfers{
-  int id
-  to_wallet_id id
+  id int
+  from_wallet_id int
+  to_wallet_id int
   amount decimal
-  transaction_id id
+  inttransaction_id int
+  note string
 }
+
 ref: transfers.transaction_id > transactions.id
 ref: transfers.to_wallet_id > wallets.id
+ref: transfers.from_wallet_id > wallets.id
 
-Table wallet_ledger{
+Table ledgers{
   id int
   wallet_id int
   transaction_id int
@@ -63,5 +67,5 @@ Table wallet_ledger{
   created_at timestamp
 }
 
-ref: wallet_ledger.wallet_id > wallets.id
-ref: wallet_ledger.transaction_id > transactions.id
+ref: ledgers.wallet_id > wallets.id
+ref: ledgers.transaction_id > transactions.id

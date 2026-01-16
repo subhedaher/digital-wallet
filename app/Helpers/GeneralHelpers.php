@@ -32,7 +32,7 @@ if (! function_exists('current_user')) {
 }
 
 if (! function_exists('current_user_id')) {
-    function current_user_id()
+    function currentUserId()
     {
         return auth()->id();
     }
