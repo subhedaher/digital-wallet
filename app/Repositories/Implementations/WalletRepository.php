@@ -11,4 +11,11 @@ class WalletRepository implements WalletRepositoryInterface
     {
         return Wallet::where('user_id', $userId)->firstOrFail();
     }
+
+    public function findByUserPhone(string $phone): Wallet
+    {
+        return Wallet::whereHas('user', function ($query) use ($phone) {
+            $query->where('phone', $phone);
+        })->firstOrFail();
+    }
 }

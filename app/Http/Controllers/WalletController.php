@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\DTOs\DepositDTO;
+use App\DTOs\TransferDTO;
 use App\DTOs\WithdrawalDTO;
 use App\Http\Requests\DepositRequest;
+use App\Http\Requests\TransferRequest;
 use App\Http\Requests\WithdrawalRequest;
 use App\Services\Implementations\WalletService;
 use App\Traits\ApiResponse;
@@ -31,5 +33,14 @@ class WalletController extends Controller
         $this->walletService->withdrawal($dto);
 
         return $this->success(message: 'Withdrawal completed successfully.');
+    }
+
+    public function transfer(TransferRequest $request)
+    {
+        $dto = TransferDTO::fromRequest($request);
+
+        $this->walletService->transfer($dto);
+
+        return $this->success(message: 'Transfer completed successfully.');
     }
 }

@@ -24,14 +24,14 @@ if (! function_exists('generate_code')) {
     }
 }
 
-if (! function_exists('current_user')) {
-    function current_user()
+if (! function_exists('currentUser')) {
+    function currentUser()
     {
         return auth()->user();
     }
 }
 
-if (! function_exists('current_user_id')) {
+if (! function_exists('currentUserId')) {
     function currentUserId()
     {
         return auth()->id();

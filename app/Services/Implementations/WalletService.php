@@ -3,11 +3,14 @@
 namespace App\Services\Implementations;
 
 use App\DTOs\DepositDTO;
+use App\DTOs\TransferDTO;
 use App\DTOs\WithdrawalDTO;
 use App\Enums\TransactionTypeEnum;
 use App\Events\DepositEvent;
+use App\Events\TransferEvent;
 use App\Events\WithdrawalEvent;
 use App\Exceptions\InsufficientBalanceException;
+use App\Exceptions\WalletNotActiveException;
 use App\Repositories\UnitOfWork\UnitOfWorkInterface;
 use RuntimeException;
 
@@ -38,7 +41,7 @@ class WalletService
             event(new DepositEvent($wallet, $amount));
         } catch (\Throwable $e) {
             $this->unitOfWork->rollback();
-            throw new RuntimeException('Deposit failed');
+            throw new RuntimeException('Deposit failed: '.$e->getMessage());
         }
     }
 
@@ -73,7 +76,68 @@ class WalletService
             event(new WithdrawalEvent($wallet, $amount, $feeAmount));
         } catch (\Throwable $e) {
             $this->unitOfWork->rollback();
-            throw new RuntimeException('Withdrawal failed');
+            throw new RuntimeException('Withdrawal failed: '.$e->getMessage());
+        }
+    }
+
+    public function transfer(TransferDTO $dto)
+    {
+        $amount = $dto->amount;
+        $phone = $dto->phone;
+        $note = $dto->note;
+
+        $fee = FeeCalculatorFactory::make(TransactionTypeEnum::TRANSFER);
+        $feeAmount = $fee->calculate($amount);
+        $total = $amount + $feeAmount;
+
+        $fromWallet = $this->unitOfWork->wallets()->findByUserId(currentUserId());
+        $toWallet = $this->unitOfWork->wallets()->findByUserPhone($phone);
+
+        if ($fromWallet->balance < $total) {
+            throw new InsufficientBalanceException;
+        }
+
+        if (! $toWallet->status) {
+            throw new WalletNotActiveException;
+        }
+
+        $this->unitOfWork->beginTransaction();
+        try {
+            $fromWallet->balance -= $total;
+            $fromWallet->save();
+            $toWallet->balance += $amount;
+            $toWallet->save();
+
+            $transaction = $fromWallet->transactions()->create([
+                'type' => TransactionTypeEnum::TRANSFER->value,
+                'amount' => $amount,
+                'fee' => $feeAmount,
+            ]);
+
+            $transaction->transfer()->create([
+                'from_wallet_id' => $fromWallet->id,
+                'to_wallet_id' => $toWallet->id,
+                'amount' => $amount,
+                'note' => $note,
+            ]);
+
+            $transaction->ledgers()->create([
+                'wallet_id' => $fromWallet->id,
+                'debit' => $total,
+                'balance_after' => $fromWallet->balance,
+            ]);
+
+            $transaction->ledgers()->create([
+                'wallet_id' => $toWallet->id,
+                'credit' => $amount,
+                'balance_after' => $toWallet->balance,
+            ]);
+
+            $this->unitOfWork->commit();
+            event(new TransferEvent($fromWallet, $toWallet, $transaction));
+        } catch (\Throwable $e) {
+            $this->unitOfWork->rollback();
+            throw new RuntimeException('Transfer failed, please try again later: '.$e->getMessage());
         }
     }
 }

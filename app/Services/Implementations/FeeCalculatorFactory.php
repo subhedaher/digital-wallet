@@ -11,6 +11,7 @@ class FeeCalculatorFactory
     {
         return match ($type) {
             TransactionTypeEnum::WITHDRAWAL => new WithdrawalFeeCalculator,
+            TransactionTypeEnum::TRANSFER => new TransferFeeCalculator,
         };
     }
 }
