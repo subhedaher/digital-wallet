@@ -10,6 +10,6 @@ Transferred To Wallet Number: {{ $toWallet->user->phone }}
 Current Wallet Balance: {{ number_format($fromWallet->balance, 2) }} EGP
 
 Date: {{ $transaction->created_at }}
-Reference Number: {{ $transaction->reference_id }}
+Reference Number: {{ $transaction->reference_number }}
 
 Thank you for using our wallet service.

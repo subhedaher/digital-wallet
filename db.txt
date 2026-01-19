@@ -34,28 +34,18 @@ ref: wallets.user_id > users.id
 Table transactions{
   id int
   wallet_id int
+  to_wallet_id int
   type transaction_type_enum
   amount decimal
   fee decimal
-  reference_id string
+  reference_number string
+  note string
   created_at timestamp
   updated_at timestamp
 }
 
 ref: transactions.wallet_id > wallets.id
-
-Table transfers{
-  id int
-  from_wallet_id int
-  to_wallet_id int
-  amount decimal
-  inttransaction_id int
-  note string
-}
-
-ref: transfers.transaction_id > transactions.id
-ref: transfers.to_wallet_id > wallets.id
-ref: transfers.from_wallet_id > wallets.id
+ref: transactions.to_wallet_id > wallets.id
 
 Table ledgers{
   id int

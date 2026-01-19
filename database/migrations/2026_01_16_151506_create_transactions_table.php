@@ -14,10 +14,12 @@ return new class extends Migration
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('wallet_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('to_wallet_id')->nullable()->constrained('wallets', 'id')->cascadeOnDelete();
             $table->string('type');
             $table->decimal('amount', 15, 2);
             $table->decimal('fee', 15, 2)->default(0);
-            $table->string('reference_id')->unique();
+            $table->string('reference_number')->unique();
+            $table->string('note')->nullable();
             $table->timestamps();
         });
     }

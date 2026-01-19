@@ -3,11 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\DTOs\DepositDTO;
+use App\DTOs\PaginationMetaDTO;
+use App\DTOs\TransactionFilterDTO;
 use App\DTOs\TransferDTO;
 use App\DTOs\WithdrawalDTO;
 use App\Http\Requests\DepositRequest;
+use App\Http\Requests\TransactionRequest;
 use App\Http\Requests\TransferRequest;
 use App\Http\Requests\WithdrawalRequest;
+use App\Http\Resources\TransactionResource;
 use App\Services\Implementations\WalletService;
 use App\Traits\ApiResponse;
 
@@ -42,5 +46,17 @@ class WalletController extends Controller
         $this->walletService->transfer($dto);
 
         return $this->success(message: 'Transfer completed successfully.');
+    }
+
+    public function transactions(TransactionRequest $request)
+    {
+        $dto = TransactionFilterDTO::fromRequest($request);
+
+        $data = $this->walletService->getTransactions($dto);
+
+        return $this->success(
+            data: TransactionResource::collection($data->items()),
+            meta: PaginationMetaDTO::fromCursorPaginator($data)->toArray()
+        );
     }
 }

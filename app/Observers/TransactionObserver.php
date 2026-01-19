@@ -14,8 +14,8 @@ class TransactionObserver
     {
         do {
             $reference = 'TX-'.strtoupper(Str::random(10));
-        } while (Transaction::where('reference_id', $reference)->exists());
+        } while (Transaction::where('reference_number', $reference)->exists());
 
-        $transaction->reference_id = $reference;
+        $transaction->reference_number = $reference;
     }
 }

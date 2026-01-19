@@ -3,6 +3,7 @@
 namespace App\Services\Implementations;
 
 use App\DTOs\DepositDTO;
+use App\DTOs\TransactionFilterDTO;
 use App\DTOs\TransferDTO;
 use App\DTOs\WithdrawalDTO;
 use App\Enums\TransactionTypeEnum;
@@ -109,15 +110,10 @@ class WalletService
             $toWallet->save();
 
             $transaction = $fromWallet->transactions()->create([
+                'to_wallet_id' => $toWallet->id,
                 'type' => TransactionTypeEnum::TRANSFER->value,
                 'amount' => $amount,
                 'fee' => $feeAmount,
-            ]);
-
-            $transaction->transfer()->create([
-                'from_wallet_id' => $fromWallet->id,
-                'to_wallet_id' => $toWallet->id,
-                'amount' => $amount,
                 'note' => $note,
             ]);
 
@@ -139,5 +135,12 @@ class WalletService
             $this->unitOfWork->rollback();
             throw new RuntimeException('Transfer failed, please try again later: '.$e->getMessage());
         }
+    }
+
+    public function getTransactions(TransactionFilterDTO $dto)
+    {
+        $currentWalletId = currentUser()->wallet->id;
+
+        return $this->unitOfWork->transactions()->paginateByWalletId($currentWalletId, $dto);
     }
 }
